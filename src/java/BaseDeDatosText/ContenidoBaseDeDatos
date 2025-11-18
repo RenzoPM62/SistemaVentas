@@ -1,0 +1,120 @@
+
+DROP DATABASE sistema_ventas;
+CREATE DATABASE sistema_ventas;
+USE sistema_ventas;
+
+-- Tabla de usuarios con datos personales
+CREATE TABLE usuarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    rol ENUM('ADMIN', 'VENDEDOR', 'CLIENTE') NOT NULL,
+    nombre_completo VARCHAR(100),
+    telefono VARCHAR(20),
+    direccion TEXT,
+    fecha_nacimiento DATE,
+    genero ENUM('M', 'F', 'OTRO'),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    activo BOOLEAN DEFAULT TRUE
+);
+
+-- Tabla de productos
+CREATE TABLE productos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    precio DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL,
+    categoria VARCHAR(50),
+    imagen VARCHAR(255),
+    activo BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de ventas
+CREATE TABLE ventas (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    cliente_id INT NOT NULL,
+    vendedor_id INT NOT NULL,
+    fecha_venta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    total DECIMAL(10,2) NOT NULL,
+    estado ENUM('PENDIENTE', 'COMPLETADA', 'CANCELADA') DEFAULT 'PENDIENTE',
+    FOREIGN KEY (cliente_id) REFERENCES usuarios(id),
+    FOREIGN KEY (vendedor_id) REFERENCES usuarios(id)
+);
+
+-- Tabla de detalles de venta
+CREATE TABLE detalle_venta (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    venta_id INT NOT NULL,
+    producto_id INT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (venta_id) REFERENCES ventas(id),
+    FOREIGN KEY (producto_id) REFERENCES productos(id)
+);
+
+-- Insertar usuarios de prueba CON DATOS PERSONALES COMPLETOS
+
+-- Administradores
+INSERT INTO usuarios (username, password, email, rol, nombre_completo, telefono, direccion, fecha_nacimiento, genero) VALUES 
+('admin', 'admin123', 'admin@sistema.com', 'ADMIN', 'Carlos Rodríguez Martínez', '+51 987 654 321', 'Av. Principal 123, Lima, Perú', '1985-03-15', 'M'),
+('admin2', 'admin123', 'admin2@sistema.com', 'ADMIN', 'Ana María García López', '+51 987 654 322', 'Jr. Los Olivos 456, Miraflores, Lima', '1988-07-22', 'F');
+
+-- Vendedores
+INSERT INTO usuarios (username, password, email, rol, nombre_completo, telefono, direccion, fecha_nacimiento, genero) VALUES 
+('vendedor1', 'vendedor123', 'vendedor1@sistema.com', 'VENDEDOR', 'Luis Fernando Torres Díaz', '+51 987 654 323', 'Av. Argentina 789, Callao, Perú', '1990-11-30', 'M'),
+('vendedor2', 'vendedor123', 'vendedor2@sistema.com', 'VENDEDOR', 'María Elena Silva Rojas', '+51 987 654 324', 'Calle Las Gardenias 234, Surco, Lima', '1992-05-18', 'F'),
+('vendedor3', 'vendedor123', 'vendedor3@sistema.com', 'VENDEDOR', 'José Miguel Vargas Castro', '+51 987 654 325', 'Mz. L Lt. 15, Villa El Salvador, Lima', '1993-09-08', 'M');
+
+-- Clientes
+INSERT INTO usuarios (username, password, email, rol, nombre_completo, telefono, direccion, fecha_nacimiento, genero) VALUES 
+('cliente1', 'cliente123', 'cliente1@sistema.com', 'CLIENTE', 'Roberto Sánchez Mendoza', '+51 987 654 326', 'Urb. Los Próceres 567, San Miguel, Lima', '1995-12-10', 'M'),
+('cliente2', 'cliente123', 'cliente2@sistema.com', 'CLIENTE', 'Carmen Rosa Herrera Quispe', '+51 987 654 327', 'Av. La Marina 890, San Miguel, Lima', '1998-04-25', 'F'),
+('cliente3', 'cliente123', 'cliente3@sistema.com', 'CLIENTE', 'Diego Armando Paredes Ruiz', '+51 987 654 328', 'Jr. Unión 123, Centro de Lima', '1991-08-14', 'M'),
+('cliente4', 'cliente123', 'cliente4@sistema.com', 'CLIENTE', 'Laura Patricia Díaz Gutiérrez', '+51 987 654 329', 'Mz. A Lt. 8, Comas, Lima', '1996-02-28', 'F'),
+('cliente5', 'cliente123', 'cliente5@sistema.com', 'CLIENTE', 'Pedro Antonio López Salas', '+51 987 654 330', 'Av. Javier Prado 2345, San Isidro, Lima', '1989-06-17', 'M');
+
+-- Insertar productos de prueba
+INSERT INTO productos (nombre, descripcion, precio, stock, categoria, imagen) VALUES 
+('Laptop HP Pavilion 15', 'Laptop 15.6 pulgadas, Intel Core i5, 8GB RAM, 256GB SSD, Windows 11', 899.99, 10, 'Tecnología', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400'),
+('iPhone 14 Pro', 'Smartphone Apple iPhone 14 Pro 128GB, Cámara Triple 48MP, Pantalla Super Retina XDR', 1299.99, 8, 'Tecnología', 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400'),
+('Samsung Galaxy S23', 'Smartphone Android Samsung Galaxy S23 256GB, Cámara 50MP, Snapdragon 8 Gen 2', 849.99, 12, 'Tecnología', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400'),
+('Tablet Amazon Fire HD 10', 'Tablet 10.1 pulgadas, 32GB, Resolución Full HD, Alexa Hands-Free', 149.99, 20, 'Tecnología', 'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400'),
+('Auriculares Sony WH-1000XM4', 'Auriculares inalámbricos noise canceling, 30 horas de batería, sonido Hi-Res', 299.99, 15, 'Audio', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'),
+('Smart TV LG 55" 4K UHD', 'Televisor 55 pulgadas, 4K UHD, Smart TV webOS, HDR10, AI ThinQ', 599.99, 6, 'Electrodomésticos', 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400'),
+('Monitor Dell 27" Gaming', 'Monitor gaming 27 pulgadas, QHD 144Hz, 1ms, FreeSync, HDMI/DisplayPort', 349.99, 8, 'Tecnología', 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400'),
+('Teclado Mecánico Redragon', 'Teclado mecánico gaming RGB, switches Outemu Blue, anti-ghosting', 79.99, 25, 'Tecnología', 'https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=400'),
+('Mouse Inalámbrico Logitech', 'Mouse inalámbrico ergonómico, 2400 DPI, 24 meses de batería', 39.99, 30, 'Tecnología', 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400'),
+('Impresora Multifuncional HP', 'Impresora multifuncional, WiFi, escáner, copiadora, tanque de tinta continuo', 199.99, 7, 'Oficina', 'https://images.unsplash.com/photo-1499363536502-87642509e31b?w=400');
+
+-- Insertar algunas ventas de ejemplo
+INSERT INTO ventas (cliente_id, vendedor_id, total, estado) VALUES 
+(6, 3, 1049.98, 'COMPLETADA'),
+(7, 4, 449.98, 'COMPLETADA'),
+(8, 3, 1299.99, 'PENDIENTE');
+
+-- Insertar detalles de ventas
+INSERT INTO detalle_venta (venta_id, producto_id, cantidad, precio_unitario, subtotal) VALUES 
+(1, 1, 1, 899.99, 899.99),
+(1, 9, 1, 39.99, 39.99),
+(1, 8, 1, 79.99, 79.99),
+(2, 4, 2, 149.99, 299.99),
+(2, 5, 1, 299.99, 299.99),
+(3, 2, 1, 1299.99, 1299.99);
+
+-- Verificar datos insertados
+SELECT '=== USUARIOS ===' as '';
+SELECT id, username, nombre_completo, email, rol, telefono FROM usuarios;
+
+SELECT '=== PRODUCTOS ===' as '';
+SELECT id, nombre, precio, stock, categoria FROM productos;
+
+SELECT '=== VENTAS ===' as '';
+SELECT v.id, c.nombre_completo as cliente, ve.nombre_completo as vendedor, v.total, v.estado 
+FROM ventas v 
+JOIN usuarios c ON v.cliente_id = c.id 
+JOIN usuarios ve ON v.vendedor_id = ve.id;
+select * from usuarios;
